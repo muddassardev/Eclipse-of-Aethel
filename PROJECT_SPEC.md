@@ -69,3 +69,51 @@ Provide a browser entry page that loads the existing modules in the correct orde
 
 Use original or properly licensed art and audio. Record attribution and licenses for third-party material. Avoid copying recognizable characters, maps or music from other games.
 
+
+## Expanded campaign direction
+
+The long-term target is a 12–20 hour first playthrough with optional exploration. This is a production target pending playtests. The playable prototype currently contains the original relic story, four surveys and four optional vigils.
+
+### World structure
+
+| Region | Identity | Signature interaction | Status |
+| --- | --- | --- | --- |
+| Emberfall | Safe village and trade roads | Shop, dialogue, local survey | Prototype |
+| Whisperwood | Forest of remembered voices | Luna communes with spirits | Prototype |
+| Frostspine | Mountain passes and island shrine | Sol breaks barriers, Luna crosses bridges | Prototype |
+| Sunken Ruins | Flooded engineering complex | Push blocks and activate plates | Prototype |
+| Eclipse Castle | Final approach and throne | Relic gate and ending choices | Prototype |
+| Saltglass Coast | Tidal settlements and wrecks | Redirect tides with paired mechanisms | Planned |
+| Cinder March | Volcanic terraces and foundries | Brace heat vents and phase through ash | Planned |
+| Astral Archive | Shifting libraries outside time | Read memories to reorder rooms | Planned |
+
+### Campaign arcs
+
+1. **The Twofold Curse** teaches movement, shifting, shops and the cost of the Eclipse. The player chooses which regional lead to follow.
+2. **The Broken Roads** connects Emberfall to the forest and mountain. Local quests introduce allies, optional vigils and the Waylight network.
+3. **The Drowned Engine** expands the ruins into a multi-room dungeon. Players repair or bypass machinery and decide which settlement receives its power.
+4. **The Crown’s Witnesses** follows the coast, foundries and archive to learn the King’s history. Choices change allies and available approaches.
+5. **The Eclipse War** opens the castle through multiple routes. The player can confront the King directly, assemble the seal, or earn the reconciliation ending.
+
+### Quest and encounter budget
+
+Aim for 15 main objectives, 20 regional side quests, 8 optional dungeons and 12 elite encounters. Each region should introduce a mechanic, combine it with an earlier mechanic, and conclude with a choice or mastery encounter. Quest rewards should include a mix of story information, shortcuts, cosmetics, resources and skills.
+
+Current surveys have four sequential chapters. Each chapter requires four waylights, alternates Sol and Luna interactions, and awards 40 shards and one skill point. Optional vigils unlock at each chapter’s final waylight and award 50 shards, one skill point and a potion after all waves. Leaving the encounter area or dying cancels the vigil.
+
+### Cooperative play
+
+The first LAN implementation supports one to eight players in a room on a running host server. Travelers share positions, short-lived location pings and Waylight progress. Personal saves retain earned progress. Main story, combat, enemies, inventory and shops remain local to each player.
+
+Future cooperative milestones include shared enemy simulation, synchronized dungeon mechanisms, revive interactions, shared boss phases and host-owned world saves. Scale encounters for group size and preserve solo completion. Bluetooth is a research item for a future native client. Browser LAN play currently uses the host’s HTTP server.
+
+### Production milestones
+
+1. Verify the current story and expedition build with real browsers and two LAN devices.
+2. Add shared dungeon state and server-simulated encounters, with reconnect and host shutdown handling.
+3. Build the three new regions with distinct art, sound, traversal and branching quests.
+4. Expand dungeon rooms, enemy behavior, accessibility options and controller support.
+5. Run first-time playtests, measure completion time and revise the campaign budget.
+
+Measure playtime from observed sessions. Track mandatory route length separately from optional completion and cooperative sessions.
+

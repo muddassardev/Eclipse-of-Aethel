@@ -130,6 +130,7 @@
   <header id="topbar">
     <span id="brand">Eclipse of Aethel</span>
     <nav id="quicknav" aria-label="Game controls">
+      <button type="button" onclick="window.AethelExpeditions && window.AethelExpeditions.open()">Expeditions / Party</button>
       <button type="button" onclick="window.AethelControls && window.AethelControls.openPanel('skills')">Skills</button>
       <button type="button" onclick="window.AethelControls && window.AethelControls.openPanel('inv')">Journal</button>
       <button type="button" onclick="window.AethelControls && window.AethelControls.openPanel('map')">Map</button>
@@ -155,7 +156,7 @@
     <b>M</b> map &nbsp;·&nbsp;
     <b>V</b> mute &nbsp;·&nbsp;
     <b>F</b> reduced flashes &nbsp;·&nbsp;
-    <b>Esc</b> pause
+    <b>B</b> waylight · <b>O</b> surveys · <b>H</b> vigil · <b>Esc</b> pause
   </div>
 
   <div id="touchpad" aria-label="Touch controls">
@@ -188,6 +189,9 @@
 <script src="js/render.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/game.js"></script>
+<script src="js/expedition-data.js"></script>
+<script src="js/expeditions.js"></script>
+<script src="js/trials.js"></script>
 
 <script>
   (function wireTouch() {

@@ -2,11 +2,12 @@ const path = require('path');
 const express = require('express');
 
 const app = express();
-const PORT = Number(process.env.PORT) || 3000;
-const HOST = '0.0.0.0';
+const PORT = process.env.PORT === undefined ? 3000 : Number(process.env.PORT);
+const HOST = process.env.HOST || '0.0.0.0';
 const ROOT = __dirname;
 
 app.disable('x-powered-by');
+require('./server/party.js').attachPartyRoutes(app, express);
 
 app.use((req, res, next) => {
   if (
@@ -28,6 +29,6 @@ app.use((req, res) => {
   res.sendFile(path.join(ROOT, 'index.html'));
 });
 
-app.listen(PORT, HOST, () => {
-  console.log(`Eclipse of Aethel listening on http://${HOST}:${PORT}`);
+const server = app.listen(PORT, HOST, () => {
+  console.log(`Eclipse of Aethel listening on http://${HOST}:${server.address().port}`);
 });

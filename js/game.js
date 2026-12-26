@@ -97,6 +97,7 @@ function saveGame() {
   try {
     const payload = {
       p: G.p,
+      expedition: G.expedition || { visited: [], claimed: [] },
       quests: G.quests,
       flags: G.flags,
       doors: G.doors,
@@ -121,6 +122,7 @@ function loadGame() {
     resetDynamicMapTiles();
     G = createInitialState();
     Object.assign(G.p, s.p);
+    G.expedition = s.expedition || { visited: [], claimed: [] };
     G.quests = s.quests || G.quests;
     G.flags = Object.assign(G.flags, s.flags || {});
     G.doors = s.doors || {};
@@ -181,6 +183,7 @@ function advanceIntro() {
 }
 
 function respawnAtCheckpoint() {
+  if (window.AethelTrials) window.AethelTrials.cancel();
   G.p.x = G.checkpoint.x;
   G.p.y = G.checkpoint.y + 18;
   G.p.hp = G.p.maxHp;
@@ -712,6 +715,7 @@ function update(dt) {
 
   updateEnemies(dt);
   updateProjectiles(dt);
+  if (window.AethelTrials) window.AethelTrials.tick(dt);
 
   // pickups
   G.pickups.forEach(pk => { pk.t += dt; });

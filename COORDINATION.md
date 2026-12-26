@@ -45,3 +45,11 @@ AET-04 notes for AET-02 / AET-03 (proposal — shared files left untouched):
 A fresh checkout loads in a browser without console errors. The player can move, shift with Q, use both forms at a required obstacle, complete a quest, buy an upgrade and reach a checkpoint. Record manual test results and any remaining issues.
 
 
+
+## Codex expansion handoff
+
+The Waylight expansion adds four surveys, four optional vigils and LAN rooms for up to eight players. Shared state currently covers traveler presence, pings and survey progress. Combat and story remain local.
+
+Files include `js/expedition-data.js`, `js/expeditions.js`, `js/trials.js` and `server/party.js`. Run `npm test` for the automated suite. Real-device LAN and full campaign playtests remain open.
+
+Next integration work can build shared dungeon mechanisms and enemy simulation. Coordinate changes to `js/game.js`, `js/render.js` and `server.js` before editing.

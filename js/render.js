@@ -23,6 +23,7 @@ function render() {
     drawEnemy(e);
   }
   if (!playerDrawn) drawPlayer();
+  if (window.AethelExpeditions) window.AethelExpeditions.draw();
 
   // projectiles
   for (const pr of G.projectiles) {
@@ -44,6 +45,7 @@ function render() {
   ctx.fillStyle = 'rgba(20,10,40,0.16)'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
   renderHUD();
+  if (window.AethelTrials) window.AethelTrials.draw();
 
   if (G.mode === 'dialogue') renderDialogue();
   else if (G.mode === 'shop') renderShop();

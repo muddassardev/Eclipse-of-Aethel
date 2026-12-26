@@ -2,34 +2,31 @@
 
 ## Automated checks
 
-Install Node.js 18 or later. From the repository root run
+Install Node.js 18 or later and run
 
 ```sh
-node --test tests/integration.test.cjs
+npm ci
+npm test
 ```
 
-The checks parse each JavaScript file and exercise the world builder with fixture locations. They verify dimensions, border tiles, key form barriers, gates and deterministic generation. They do not verify browser rendering or live collision behavior.
+The suite checks script syntax, map landmarks, expedition placement, room capacity, shared progress, form requirements, pings and session expiry. A simulated browser boots the scripts and exercises a survey and vigil. An HTTP smoke test starts a local server and joins two travelers.
+
+These checks do not replace real browser or multi-device playtesting.
 
 ## Browser playtest
 
-Once the entry page is available, serve the repository with `python -m http.server 8000` and open `http://localhost:8000`.
+Run `npm start` and open `http://localhost:3000`.
 
-- Start a new game and check that the title and HUD render without console errors.
-- Move with the displayed controls. Check that walls block movement and the camera follows Ash.
-- Press Q in a clear area. Verify the form indicator changes and shared health and inventory persist.
-- Visit a narrow gap or spirit bridge as Sol, then as Luna. Confirm the intended form can pass.
-- Try a cracked wall as Luna, then use Sol's interaction to open it.
-- Accept the Elder's lesson, shift forms and return to confirm the quest completes.
-- Visit Mira's shop. Buy an upgrade with sufficient shards and verify the balance and effect. Check that an unaffordable purchase is rejected.
-- Spend a skill point and check its effect. Verify a locked prerequisite cannot be purchased.
-- Follow the relic objectives and check the seal gate's requirements. Test each available ending in a separate run.
-- Check mute, pause and restart. Record any stuck states and whether progress can be recovered.
+- Start a new game and check movement, camera, form shifting and collision.
+- Speak to Rowan and Mira. Complete a quest, buy an upgrade and spend a skill point.
+- Open the survey journal with O. Approach a marked waylight, shift to the required form and press B.
+- Finish all four waylights in a chapter. Press H at its final waylight and finish the vigil. Check the rewards and save at a crystal.
+- Die during a vigil and verify the encounter resets without losing completed surveys.
+- Test each relic route and ending in separate saves.
+- On two devices on the same LAN, open the host's local address and join the same room. Check avatar movement, pings, shared waylights, room departure and reconnection.
+- Verify mute, reduced flashes and touch controls. Record the browser, commit and any failures.
 
-## Current limitations
+## Known limits
 
-The browser entry page and remaining runtime modules are still being integrated. The full playtest has not yet been run. Update this file with the tested commit, browser and results after integration.
-
-## Handoff
-
-Report failures with the commit, location, form, steps to reproduce and expected versus observed behavior. Coordinate fixes with the owner of the affected module.
+Combat and story state are individual in the current LAN prototype. Rooms are held in host memory. A host restart ends the room. The automated browser check uses a simulated canvas and does not verify visual appearance.
 
