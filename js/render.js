@@ -15,8 +15,9 @@ function render() {
     drawTile(tileAt(tx, ty), tx, ty, tx * TILE - G.cam.x, ty * TILE - G.cam.y);
 
   drawObjects();
-  // entities sorted by y
-  const ents = G.enemies.slice().sort((a, b) => a.y - b.y);
+  if (window.AethelEnemies) window.AethelEnemies.drawGroundFx(ctx, G);
+  // living entities sorted by y
+  const ents = G.enemies.filter(e => e.hp > 0).sort((a, b) => a.y - b.y);
   let playerDrawn = false;
   for (const e of ents) {
     if (!playerDrawn && e.y > G.p.y) { drawPlayer(); playerDrawn = true; }
@@ -38,6 +39,7 @@ function render() {
   ctx.font = 'bold 13px Georgia'; ctx.textAlign = 'center';
   for (const t of G.texts) { ctx.globalAlpha = clamp(t.t * 2, 0, 1); ctx.fillStyle = t.color; ctx.fillText(t.txt, t.x - G.cam.x, t.y - G.cam.y); }
   ctx.globalAlpha = 1;
+  if (window.AethelEnemies) window.AethelEnemies.drawOverheadFx(ctx, G);
   ctx.restore();
 
   // eclipse tint

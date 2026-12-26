@@ -479,9 +479,9 @@ function renderSkills() {
 function renderInv() {
   resetHits();
   drawPanel(82, 56, VIEW_W - 164, VIEW_H - 112, 'Journal of Ash', '#cfd6e4');
-  const tabs = ['Quests & Routes', 'Relics & Stats', 'Controls & Access'];
+  const tabs = ['Quests & Routes', 'Relics & Stats', 'Controls & Access', 'Bestiary'];
   tabs.forEach((lbl, i) => {
-    drawButton(106 + i * 204, 110, 194, 32, lbl, UI_INV_TAB === i, true, () => { UI_INV_TAB = i; });
+    drawButton(106 + i * 186, 110, 176, 32, lbl, UI_INV_TAB === i, true, () => { UI_INV_TAB = i; });
   });
 
   ctx.textAlign = 'left';
@@ -524,7 +524,7 @@ function renderInv() {
     ctx.fillText('Level ' + p.level + '  ·  XP ' + p.xp + '/' + xpNeed() + '  ·  Skill Points: ' + p.sp + '  ·  Shards: ' + p.gold, 118, 412);
     ctx.fillText('HP: ' + p.hp + '/' + p.maxHp + '  ·  MP: ' + Math.round(p.mp) + '/' + p.maxMp + '  ·  Enemies defeated: ' + G.stats.kills + '  ·  Shifts: ' + G.stats.swaps, 118, 436);
     ctx.fillText('Checkpoint: ' + G.checkpoint.name, 118, 460);
-  } else {
+  } else if (UI_INV_TAB === 2) {
     ctx.font = '14px Georgia'; ctx.fillStyle = '#dde3f0';
     const lines = [
       'WASD / Arrow Keys — Move Ash',
@@ -540,6 +540,25 @@ function renderInv() {
     lines.forEach((l, i) => ctx.fillText(l, 114, 178 + i * 28));
     drawButton(114, 456, 220, 34, 'Audio: ' + (muted ? 'Muted' : 'On'), false, true, () => { muted = !muted; });
     drawButton(354, 456, 260, 34, 'Reduced Flashes: ' + (G.flags.reducedFlash ? 'On' : 'Off'), false, true, () => { G.flags.reducedFlash = !G.flags.reducedFlash; });
+  } else if (UI_INV_TAB === 3 && window.AethelEnemies) {
+    const list = window.AethelEnemies.getBestiary(G);
+    list.forEach((b, i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const x = 108 + col * 384, y = 162 + row * 62, w = 374, h = 54;
+      ctx.fillStyle = b.boss ? 'rgba(52,32,68,0.85)' : 'rgba(24,30,44,0.88)';
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = b.boss ? '#c48aff' : '#3c465e'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(x, y, w, h);
+      ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(x + 16, y + 17, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.textAlign = 'left'; ctx.font = 'bold 13px Georgia'; ctx.fillStyle = '#eef1f8';
+      ctx.fillText(b.name, x + 30, y + 21);
+      ctx.font = '11px Georgia'; ctx.fillStyle = '#ffd76a';
+      ctx.fillText('×' + b.kills, x + 32 + ctx.measureText(b.name).width + 8, y + 21);
+      ctx.textAlign = 'right'; ctx.font = 'bold 10px Georgia'; ctx.fillStyle = b.formColor;
+      ctx.fillText(b.formTag, x + w - 10, y + 20);
+      ctx.textAlign = 'left'; ctx.font = '11px Georgia'; ctx.fillStyle = '#b8c2d8';
+      ctx.fillText(b.weak, x + 12, y + 41);
+    });
   }
   drawButton(VIEW_W / 2 - 80, VIEW_H - 86, 160, 28, 'Close [I / Esc]', false, true, () => { G.mode = 'play'; });
 }

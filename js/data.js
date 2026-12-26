@@ -50,7 +50,7 @@ const QUEST_DEFS = {
   ballad: {
     name: 'The Ballad of Ash',
     giver: 'Elder Rowan',
-    desc: 'Unseal the Castle Gate beyond Frostspine Peaks (2+ relics) and confront Vael’Zaroth. Blade is always open; Seal needs 3 relics; Mercy needs Spirit’s Truth + Twin Harmony.',
+    desc: 'Unseal Castle Gate (2 Relics). Blade: always open. Seal: all 3 Relics (spare Kaelen). Mercy: Spirit’s Truth + Twin Harmony.',
     reward: 'The fate of Aethel'
   }
 };
@@ -88,10 +88,12 @@ const ENEMY_DEFS = {
   skeleton: { name: 'Bone Sentinel', hp: 6, dmg: 1, spd: 60, r: 12, xp: 24, gold: [9, 15], color: '#d0cbb8', agro: 200, resistMagic: true, weakSol: true },
   wraith: { name: 'Pale Wraith', hp: 5, dmg: 1, spd: 72, r: 12, xp: 30, gold: [12, 18], color: '#6fd8d0', agro: 230, immuneSteel: true },
   archer: { name: 'Ruins Archer', hp: 5, dmg: 1, spd: 50, r: 12, xp: 26, gold: [10, 16], color: '#9c7848', agro: 260, ranged: 'arrow' },
-  golem: { name: 'Stone Guardian', hp: 11, dmg: 1.5, spd: 38, r: 17, xp: 42, gold: [18, 28], color: '#8f8574', agro: 190, armor: true },
+  golem: { name: 'Stone Guardian', hp: 11, dmg: 1.5, spd: 38, r: 17, xp: 42, gold: [18, 28], color: '#8f8574', agro: 190, armor: true, weakSol: true },
   knight: { name: 'Eclipse Knight', hp: 10, dmg: 1.5, spd: 78, r: 13, xp: 48, gold: [20, 32], color: '#4a3d60', agro: 230, armor: true },
-  golemKing: { name: 'Golem King', hp: 28, dmg: 1.5, spd: 44, r: 24, xp: 110, gold: [50, 75], color: '#a0947c', agro: 300, boss: true, armor: true },
-  demonKing: { name: 'Vael’Zaroth', hp: 46, dmg: 1.5, spd: 64, r: 26, xp: 250, gold: [100, 140], color: '#3b1558', agro: 380, boss: true }
+  imp: { name: 'Gloom Imp', hp: 4, dmg: 0.5, spd: 80, r: 11, xp: 20, gold: [8, 14], color: '#9b59d0', agro: 240, ranged: 'orb' },
+  boar: { name: 'Dusk Boar', hp: 8, dmg: 1, spd: 66, r: 15, xp: 32, gold: [12, 20], color: '#6e4a3a', agro: 225 },
+  golemKing: { name: 'Golem King', hp: 34, dmg: 1.5, spd: 44, r: 24, xp: 110, gold: [50, 75], color: '#a0947c', agro: 300, boss: true, armor: true, weakSol: true },
+  demonKing: { name: 'Vael’Zaroth', hp: 52, dmg: 1.5, spd: 64, r: 26, xp: 250, gold: [100, 140], color: '#3b1558', agro: 380, boss: true }
 };
 
 const NPCS = [
@@ -146,43 +148,74 @@ const SIGNS = [
   { x: 96, y: 36, text: 'Castle of the Eclipse\nTwo Relics unseal the gate. Three unlock the Seal.' }
 ];
 
+// Encounter placements (AET-04). Every spawn sits on Sol-walkable ground after buildMap(),
+// with safe approach space around NPCs, save crystals, braziers, puzzle plates and chests.
 const SPAWNS = [
-  // Verdant Meadow slimes (Mira's quest needs 5)
+  // Verdant Meadow — Mira's slime quest (8 baseline-reachable slimes east of the village)
   { type: 'slime', x: 42, y: 44 },
-  { type: 'slime', x: 45, y: 48 },
+  { type: 'slime', x: 45, y: 49 },
   { type: 'slime', x: 48, y: 43 },
   { type: 'slime', x: 51, y: 49 },
-  { type: 'slime', x: 54, y: 45 },
+  { type: 'slime', x: 54, y: 44 },
   { type: 'slime', x: 46, y: 53 },
-  { type: 'slime', x: 56, y: 51 },
-  // Meadow outskirts
-  { type: 'archer', x: 58, y: 43 },
-  // Whisperwood
-  { type: 'bat', x: 22, y: 64 },
-  { type: 'bat', x: 25, y: 76 },
-  { type: 'slime', x: 18, y: 69 },
-  { type: 'skeleton', x: 29, y: 80 },
-  { type: 'wraith', x: 20, y: 74 },
-  // Frostspine Peaks
-  { type: 'bat', x: 56, y: 20 },
+  { type: 'slime', x: 56, y: 50 },
+  { type: 'slime', x: 50, y: 55 },
+  // Meadow outskirts — varied field encounters
+  { type: 'boar', x: 42, y: 40 },
+  { type: 'archer', x: 59, y: 42 },
+  { type: 'skeleton', x: 60, y: 56 },
+  { type: 'bat', x: 62, y: 58 },
+
+  // Whisperwood forest — spirit awareness and forest packs (Elen's grove kept peaceful)
+  { type: 'bat', x: 23, y: 63 },
+  { type: 'slime', x: 18, y: 67 },
+  { type: 'bat', x: 26, y: 76 },
+  { type: 'wraith', x: 11, y: 68 },
+  { type: 'wraith', x: 30, y: 71 },
+  { type: 'skeleton', x: 27, y: 77 },
+  { type: 'boar', x: 36, y: 73 },
+  { type: 'slime', x: 41, y: 83 },
+  { type: 'wraith', x: 40, y: 65 },
+
+  // Frostspine Peaks — beyond Sol's cracked boulder gate; guardians + spirits
+  { type: 'bat', x: 56, y: 27 },
+  { type: 'slime', x: 54, y: 28 },
+  { type: 'golem', x: 50, y: 17 },
+  { type: 'wraith', x: 58, y: 18 },
   { type: 'skeleton', x: 60, y: 10 },
   { type: 'wraith', x: 70, y: 10 },
-  { type: 'golem', x: 76, y: 18 },
-  { type: 'wraith', x: 66, y: 14 },
-  { type: 'archer', x: 72, y: 26 },
-  // Sunken Ruins
+  { type: 'golem', x: 74, y: 18 },
+  { type: 'archer', x: 75, y: 23 },
+
+  // Sunken Ruins — west hall, middle halls (puzzle lane kept clear, treasury reward room safe)
   { type: 'skeleton', x: 71, y: 48 },
-  { type: 'bat', x: 72, y: 55 },
-  { type: 'wraith', x: 70, y: 64 },
-  { type: 'skeleton', x: 80, y: 49 },
-  { type: 'wraith', x: 83, y: 63 },
-  { type: 'archer', x: 85, y: 51 },
+  { type: 'skeleton', x: 73, y: 52 },
+  { type: 'bat', x: 72, y: 56 },
+  { type: 'imp', x: 69, y: 47 },
+  { type: 'skeleton', x: 80, y: 48 },
+  { type: 'archer', x: 85, y: 47 },
+  { type: 'knight', x: 79, y: 65 },
+  { type: 'wraith', x: 85, y: 65 },
+  { type: 'golem', x: 83, y: 70 },
+  // Golem King arena (east of plate door)
   { type: 'golemKing', x: 95, y: 58 },
-  // Castle approach & courtyard
+
+  // Castle exterior approach — Seal Gate approach kept clear
   { type: 'knight', x: 88, y: 31 },
-  { type: 'wraith', x: 109, y: 28 },
-  // Throne room boss
-  { type: 'demonKing', x: 103, y: 16 }
+  { type: 'knight', x: 104, y: 38 },
+  { type: 'archer', x: 89, y: 40 },
+  { type: 'boar', x: 110, y: 38 },
+
+  // Castle courtyard — Kaelen (103,29) and courtyard crystal (94,30) approachable
+  { type: 'knight', x: 98, y: 26 },
+  { type: 'archer', x: 111, y: 26 },
+  { type: 'wraith', x: 110, y: 32 },
+  { type: 'golem', x: 114, y: 28 },
+  { type: 'skeleton', x: 92, y: 26 },
+  { type: 'imp', x: 108, y: 27 },
+
+  // Throne room — Vael'Zaroth
+  { type: 'demonKing', x: 103, y: 15 }
 ];
 
 const LANDMARKS = [

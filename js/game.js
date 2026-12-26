@@ -107,7 +107,8 @@ function saveGame() {
       checkpoint: G.checkpoint,
       stats: G.stats,
       brokenTiles: G.brokenTiles || [],
-      deadBosses: G.enemies.filter(e => e.d.boss && e.hp <= 0).map(e => e.type)
+      deadBosses: G.enemies.filter(e => e.d.boss && e.hp <= 0).map(e => e.type),
+      deadIds: G.enemies.filter(e => e.hp <= 0 && !e.summoned).map(e => e.id)
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
   } catch (e) { /* storage unavailable */ }
@@ -132,6 +133,9 @@ function loadGame() {
     if (s.stats) G.stats = s.stats;
     G.brokenTiles = s.brokenTiles || [];
     G.brokenTiles.forEach(([tx, ty, c]) => setTile(tx, ty, c));
+    if (Array.isArray(s.deadIds)) {
+      G.enemies.forEach(e => { if (s.deadIds.includes(e.id)) e.hp = 0; });
+    }
     if (Array.isArray(s.deadBosses)) {
       G.enemies.forEach(e => { if (s.deadBosses.includes(e.type)) e.hp = 0; });
     }
@@ -201,6 +205,8 @@ function respawnAtCheckpoint() {
       e.x = e.hx; e.y = e.hy;
     }
   });
+  if (G.flags.arenaDoorWasOpen) { G.doors.ruinArena = true; G.flags.arenaDoorWasOpen = false; }
+  if (window.AethelEnemies) window.AethelEnemies.resetOnRespawn(G);
   G.mode = 'play';
   centerCam(true);
   saveGame();
@@ -289,7 +295,7 @@ function trySwap() {
     if (!G.flags.reducedFlash) G.shake = Math.max(G.shake, 5);
     floatText(p.x, p.y - 38, 'Twin Burst!', '#9fe89f');
     G.enemies.forEach(e => {
-      if (e.hp > 0 && dist(p.x, p.y, e.x, e.y) < 105) {
+      if (e.hp > 0 && e.state !== 'kneel' && !(e.spawning > 0) && dist(p.x, p.y, e.x, e.y) < 105) {
         damageEnemy(e, 4, true, false);
         e.stun = Math.max(e.stun, 0.8);
       }
@@ -344,7 +350,7 @@ function attack() {
   const halfArc = fullCircle ? Math.PI : Math.PI * 0.45;
   let baseDmg = sol ? (2 + (has('powerStrike') ? 1 : 0) + (p.items.whetstone ? 1 : 0)) : 1;
   G.enemies.forEach(e => {
-    if (e.hp <= 0 || e.state === 'kneel') return;
+    if (e.hp <= 0 || e.state === 'kneel' || e.spawning > 0) return;
     const d = dist(p.x, p.y, e.x, e.y);
     if (d > range + e.d.r) return;
     const ang = Math.atan2(e.y - p.y, e.x - p.x);
@@ -411,16 +417,19 @@ function dash() {
 }
 
 function damageEnemy(e, dmg, isMagic, isSol) {
+  if (!e || !e.d || e.hp <= 0 || e.spawning > 0 || e.state === 'kneel') return;
   const d = e.d;
   if (d.immuneSteel && !isMagic) {
     floatText(e.x, e.y - 20, 'Immune! (Luna K)', '#8fe8dc');
     SFX.denied();
+    if (window.AethelEnemies) window.AethelEnemies.afterDamage(e, e.hp, 0, isMagic, isSol, G);
     return;
   }
+  if (window.AethelEnemies) dmg = window.AethelEnemies.modifyDamage(e, dmg, isMagic, isSol, G);
+  const hpBefore = e.hp;
+  // Form matchups (resistMagic / weakSol / armor) are applied inside
+  // AethelEnemies.modifyDamage so headless balance checks stay honest.
   let final = dmg;
-  if (d.resistMagic && isMagic) final = Math.max(1, Math.round(dmg * 0.5));
-  if (d.weakSol && isSol && !isMagic) final += 1;
-  if (d.armor && !isMagic && !isSol) final = Math.max(0.5, dmg * 0.6);
   if (e.type === 'wraith' && has('spiritSight') && isMagic) final += 1;
 
   e.hp -= final;
@@ -433,12 +442,14 @@ function damageEnemy(e, dmg, isMagic, isSol) {
     const nx = e.x + Math.cos(a) * 14, ny = e.y + Math.sin(a) * 14;
     if (canWalkAt(nx, ny, 'sol', d.r * 0.6)) { e.x = nx; e.y = ny; }
   }
+  if (window.AethelEnemies) window.AethelEnemies.afterDamage(e, hpBefore, final, isMagic, isSol, G);
   // Demon King kneels at low HP so player chooses their ending
   if (e.type === 'demonKing' && e.hp <= 0) {
     e.hp = 1;
     e.state = 'kneel';
     G.flags.dkLock = false;
     G.projectiles = [];
+    if (window.AethelEnemies) window.AethelEnemies.onBossKneel(G);
     SFX.chime();
     toast('Vael’Zaroth kneels before you…', '#c48aff');
     G.mode = 'choice';
@@ -452,7 +463,12 @@ function damageEnemy(e, dmg, isMagic, isSol) {
     onKill(e.type);
     if (e.type === 'golemKing') {
       G.flags.goLock = false;
-      G.pickups.push({ kind: 'relic', relic: 'courage', x: e.x, y: e.y, t: 0 });
+      G.flags.golemKingSlain = true;
+      G.doors.ruinArena = true;
+      G.flags.arenaDoorWasOpen = false;
+      if (!G.p.items.courage && !G.pickups.some(pk => pk.kind === 'relic' && pk.relic === 'courage')) {
+        G.pickups.push({ kind: 'relic', relic: 'courage', x: e.x, y: e.y, t: 0 });
+      }
       toast('The Golem King crumbles — Relic of Courage awaits!', '#e05555');
       SFX.chime();
       saveGame();
@@ -690,8 +706,9 @@ function update(dt) {
   if (dx && canWalkAt(p.x + dx, p.y, p.form)) p.x += dx;
   if (dy && canWalkAt(p.x, p.y + dy, p.form)) p.y += dy;
 
-  // check pressure plate doors
+  // check pressure plate doors (stay sealed while Golem King arena lockdown is active)
   PLATES.forEach(pl => {
+    if (pl.doorId === 'ruinArena' && G.flags.goLock) return;
     if (isPlatePressed(pl) && !G.doors[pl.doorId]) {
       G.doors[pl.doorId] = true;
       SFX.door();
@@ -703,7 +720,11 @@ function update(dt) {
   // boss locks
   if (tileOf(p.x) >= 89 && tileOf(p.x) <= 101 && tileOf(p.y) >= 45 && tileOf(p.y) <= 73) {
     const gk = G.enemies.find(e => e.type === 'golemKing' && e.hp > 0);
-    if (gk && !G.flags.goLock) { G.flags.goLock = true; G.bossIntro = 1.2; SFX.roar(); toast('The Golem King awakens!', '#b0a488'); }
+    if (gk && !G.flags.goLock) {
+      G.flags.goLock = true; G.bossIntro = 1.2; SFX.roar();
+      toast('The Golem King awakens!', '#b0a488');
+      if (G.doors.ruinArena) { G.flags.arenaDoorWasOpen = true; G.doors.ruinArena = false; }
+    }
   }
   if (tileOf(p.x) >= 93 && tileOf(p.x) <= 113 && tileOf(p.y) >= 11 && tileOf(p.y) <= 23) {
     const dk = G.enemies.find(e => e.type === 'demonKing' && e.hp > 0);
@@ -748,6 +769,7 @@ function tryPushBlock(mx, my, dt) {
 }
 
 function updateEnemies(dt) {
+  if (window.AethelEnemies) { window.AethelEnemies.updateEnemies(dt, G); return; }
   const p = G.p;
   for (const e of G.enemies) {
     if (e.hp <= 0 || e.state === 'kneel') continue;
@@ -808,7 +830,8 @@ function updateProjectiles(dt) {
     if (pr.t <= 0) return false;
     const tx = tileOf(pr.x), ty = tileOf(pr.y);
     const tc = tileAt(tx, ty);
-    if (tc === '#' || tc === 'w' || tc === 'T' || tc === '^' || tc === 'C' || tc === 'R') {
+    const blockedByDoor = (tc === 'D' && !canStandOnTile('D', 'sol', tx, ty)) || (tc === 'G' && !G.flags.gateOpen);
+    if (tc === '#' || tc === 'w' || tc === 'T' || tc === '^' || tc === 'F' || tc === 'C' || tc === 'R' || blockedByDoor) {
       burst(pr.x, pr.y, pr.kind === 'bolt' ? '#8fe8dc' : '#aaa', 4, 60);
       return false;
     }
@@ -821,7 +844,7 @@ function updateProjectiles(dt) {
         }
       }
       for (const e of G.enemies) {
-        if (e.hp > 0 && e.state !== 'kneel' && dist(pr.x, pr.y, e.x, e.y) < e.d.r + 8) {
+        if (e.hp > 0 && e.state !== 'kneel' && !(e.spawning > 0) && dist(pr.x, pr.y, e.x, e.y) < e.d.r + 8) {
           damageEnemy(e, pr.dmg, true, false);
           if (!pr.pierce) return false;
         }
@@ -875,7 +898,7 @@ function onPress(k) {
   }
   if (G.mode === 'inv') {
     if (k === 'i' || k === 'escape') G.mode = 'play';
-    if (k === '1' || k === '2' || k === '3') UI_INV_TAB = Number(k) - 1;
+    if (k >= '1' && k <= '4') UI_INV_TAB = Number(k) - 1;
     return;
   }
   if (G.mode === 'map') {
