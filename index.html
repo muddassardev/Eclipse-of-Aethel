@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eclipse of Aethel — The Twofold Curse</title>
+<meta name="description" content="A top-down action-adventure where Ash shifts between Sol and Luna to explore Aethel, solve form-gated puzzles, and choose how to face Vael'Zaroth.">
+<meta property="og:title" content="Eclipse of Aethel — The Twofold Curse">
+<meta property="og:description" content="Shift between Sol and Luna, gather the Relics of Aethel, and choose your path against the Demon King.">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: #0b0e14;
+    color: #cfd6e4;
+    font-family: Georgia, 'Times New Roman', serif;
+    overflow: hidden;
+  }
+  #shell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100%;
+    padding: 12px 16px;
+    gap: 10px;
+  }
+  #topbar {
+    width: min(960px, 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(207, 214, 228, 0.14);
+  }
+  #brand {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #f0e7cf;
+    white-space: nowrap;
+  }
+  #quicknav {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  #quicknav button {
+    background: transparent;
+    border: 0;
+    padding: 4px 2px;
+    color: #a9b4cc;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 1px solid transparent;
+    transition: color 160ms ease, border-color 160ms ease;
+  }
+  #quicknav button:hover {
+    color: #f0e7cf;
+    border-bottom-color: #ffb347;
+  }
+  #quicknav button:focus-visible,
+  #touchpad button:focus-visible {
+    outline: 2px solid #8fe8dc;
+    outline-offset: 2px;
+  }
+  #stage {
+    width: min(960px, 100%);
+    display: flex;
+    justify-content: center;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 960px;
+    max-height: calc(100vh - 130px);
+    aspect-ratio: 3 / 2;
+    background: #000;
+    image-rendering: pixelated;
+    border: 1px solid #2e354a;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+  #foot {
+    width: min(960px, 100%);
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #7c879f;
+    letter-spacing: 0.03em;
+  }
+  #foot b { color: #c4cde0; font-weight: 600; }
+  #touchpad {
+    display: none;
+    width: min(960px, 100%);
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-top: 4px;
+  }
+  .pad-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  #touchpad button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    background: #171c2b;
+    color: #e2e8f5;
+    border: 1px solid #38415a;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  #touchpad button[data-action="q"] { border-color: #ffb347; color: #ffd089; }
+  #touchpad button[data-action="k"] { border-color: #8fe8dc; color: #b5f4ec; }
+  @media (hover: none) and (pointer: coarse), (max-width: 720px) {
+    html, body { overflow-y: auto; }
+    #shell { justify-content: flex-start; padding: 10px 12px 18px; }
+    #touchpad { display: flex; }
+    #foot { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div id="shell">
+  <header id="topbar">
+    <span id="brand">Eclipse of Aethel</span>
+    <nav id="quicknav" aria-label="Game controls">
+      <button type="button" onclick="window.AethelControls && window.AethelControls.openPanel('skills')">Skills</button>
+      <button type="button" onclick="window.AethelControls && window.AethelControls.openPanel('inv')">Journal</button>
+      <button type="button" onclick="window.AethelControls && window.AethelControls.openPanel('map')">Map</button>
+      <button type="button" id="btn-mute" onclick="window.AethelControls && window.AethelControls.toggleMute()">Mute</button>
+      <button type="button" onclick="window.AethelControls && window.AethelControls.openPanel('pause')">Pause</button>
+    </nav>
+  </header>
+
+  <main id="stage">
+    <canvas id="game" width="960" height="640" aria-label="Eclipse of Aethel game canvas"></canvas>
+  </main>
+
+  <div id="foot">
+    <b>WASD / Arrows</b> move &nbsp;·&nbsp;
+    <b>J</b> attack &nbsp;·&nbsp;
+    <b>K</b> spirit bolt (Luna) &nbsp;·&nbsp;
+    <b>Q</b> shift form &nbsp;·&nbsp;
+    <b>Shift</b> dash (Luna) &nbsp;·&nbsp;
+    <b>E</b> interact &nbsp;·&nbsp;
+    <b>1 / 2</b> potion / ether &nbsp;·&nbsp;
+    <b>T</b> skills &nbsp;·&nbsp;
+    <b>I</b> journal &nbsp;·&nbsp;
+    <b>M</b> map &nbsp;·&nbsp;
+    <b>V</b> mute &nbsp;·&nbsp;
+    <b>F</b> reduced flashes &nbsp;·&nbsp;
+    <b>Esc</b> pause
+  </div>
+
+  <div id="touchpad" aria-label="Touch controls">
+    <div class="pad-group">
+      <button type="button" data-move="arrowleft" aria-label="Move left">◀</button>
+      <button type="button" data-move="arrowup" aria-label="Move up">▲</button>
+      <button type="button" data-move="arrowdown" aria-label="Move down">▼</button>
+      <button type="button" data-move="arrowright" aria-label="Move right">▶</button>
+    </div>
+    <div class="pad-group">
+      <button type="button" data-action="j">Atk</button>
+      <button type="button" data-action="k">Bolt</button>
+      <button type="button" data-action="q">Swap</button>
+      <button type="button" data-action="shift">Dash</button>
+      <button type="button" data-action="e">Use</button>
+    </div>
+  </div>
+</div>
+
+<!-- Agreed dependency load order (see COORDINATION.md AET-02) -->
+<script src="js/world.js"></script>
+<script src="js/data.js"></script>
+<script src="js/story.js"></script>
+<script src="js/core.js"></script>
+<script src="js/systems.js"></script>
+<script src="js/npc-a.js"></script>
+<script src="js/npc-b.js"></script>
+<script src="js/tiles.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+
+<script>
+  (function wireTouch() {
+    document.querySelectorAll('#touchpad [data-move]').forEach(function (btn) {
+      var key = btn.getAttribute('data-move');
+      btn.addEventListener('pointerdown', function (e) { e.preventDefault(); window.AethelControls.hold(key, true); });
+      btn.addEventListener('pointerup', function () { window.AethelControls.hold(key, false); });
+      btn.addEventListener('pointerleave', function () { window.AethelControls.hold(key, false); });
+      btn.addEventListener('pointercancel', function () { window.AethelControls.hold(key, false); });
+    });
+    document.querySelectorAll('#touchpad [data-action]').forEach(function (btn) {
+      var key = btn.getAttribute('data-action');
+      btn.addEventListener('pointerdown', function (e) { e.preventDefault(); window.AethelControls.press(key); });
+    });
+    var muteBtn = document.getElementById('btn-mute');
+    if (muteBtn) {
+      setInterval(function () {
+        if (typeof muted !== 'undefined') muteBtn.textContent = muted ? 'Unmute' : 'Mute';
+      }, 400);
+    }
+  })();
+</script>
+</body>
+</html>
