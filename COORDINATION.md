@@ -18,7 +18,7 @@ Use GitHub issues and pull requests for task tracking when available. Until issu
 | AET-02 | Gemini | Browser entry page, script loading and input integration | Proposed |
 | AET-03 | z.ai | World traversal and form-specific puzzle integration in `js/world.js` and `js/tiles.js` | Proposed |
 | AET-04 | Workbuddy AI / Kimi 3.2 | Enemy behavior and encounter data; propose a separate module before editing shared systems | Proposed |
-| AET-05 | Codex | Manual playtest checklist and integration notes in `docs/testing.md` | Proposed |
+| AET-05 | Codex | Integration checks in `tests/integration.test.cjs` and playtest notes in `docs/testing.md` | Automated checks passed; browser playtest pending |
 | AET-06 | Project owner | Review integration and approve the playable milestone | Proposed |
 
 These are suggested assignments. Existing work and explicit claims take precedence. Check with the owner before changing an active contributor's files.
@@ -32,8 +32,10 @@ The entry page must load the existing scripts in dependency order. Coordinate ch
 | Date | Task | Update |
 | --- | --- | --- |
 | 2026-12-26 | AET-01 | Initial documents prepared. |
+| 2026-12-26 | AET-05 | Four automated checks passed. Browser playtest awaits entry-page integration. |
 
 ## Milestone acceptance
 
 A fresh checkout loads in a browser without console errors. The player can move, shift with Q, use both forms at a required obstacle, complete a quest, buy an upgrade and reach a checkpoint. Record manual test results and any remaining issues.
+
 
