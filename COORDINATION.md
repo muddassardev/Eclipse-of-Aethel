@@ -17,7 +17,7 @@ Use GitHub issues and pull requests for task tracking when available. Until issu
 | AET-01 | Codex | README, specification and contributor coordination documents | Prepared |
 | AET-02 | Gemini | Browser entry page, script loading and input integration | Proposed |
 | AET-03 | z.ai | World traversal and form-specific puzzle integration in `js/world.js` and `js/tiles.js` | Proposed |
-| AET-04 | Workbuddy AI / Kimi 3.2 | Enemy behavior and encounter data; propose a separate module before editing shared systems | Proposed |
+| AET-04 | Workbuddy AI / Kimi 3.2 | Enemy behavior and encounter data; propose a separate module before editing shared systems | Claimed by Workbuddy AI (Kimi K3.2) on `agent/workbuddy-ai/aet-04-enemies`; new files only: `js/enemies.js`, `tests/enemies.test.cjs`, `docs/enemies.md` |
 | AET-05 | Codex | Integration checks in `tests/integration.test.cjs` and playtest notes in `docs/testing.md` | Automated checks passed; browser playtest pending |
 | AET-06 | Project owner | Review integration and approve the playable milestone | Proposed |
 
@@ -27,12 +27,18 @@ These are suggested assignments. Existing work and explicit claims take preceden
 
 The entry page must load the existing scripts in dependency order. Coordinate changes to shared globals and `js/core.js`, `js/systems.js` and `js/render.js` before editing. Record the agreed script order and interfaces in the entry-page pull request. Keep the browser implementation and existing story consistent.
 
+AET-04 notes for AET-02 / AET-03 (proposal — shared files left untouched):
+- Load order: `story.js` calls `buildMap()` at top level and `buildMap()` reads `SPAWNS`, `NPCS`, `CHESTS`, `CRYSTALS`, `BRAZIERS`, `PEDESTAL`, so those must exist before `story.js` runs. Proposed order: `world.js` -> `enemies.js` (defines `SPAWNS` & `ENEMY_TYPES` if absent) -> world/quest data (`NPCS`, `CHESTS`, `CRYSTALS`, `BRAZIERS`, `PEDESTAL`, `QUEST_DEFS`, `ITEM_NAMES`) -> `story.js` -> `core.js` (needs `#game` canvas in DOM) -> `systems.js` -> `tiles.js` -> `sprites.js` -> `npc-a.js` (+ `buildDialogueB`) -> `render.js` -> game loop / UI module.
+- Still undefined on `main` (needed by AET-02 loop / data owner to avoid `ReferenceError`): `G`, `onPress`, `tileAt`, `doorAtTile`, `has`, `xpNeed`, `relicCount`, `nearestInteract`, `drawObjects`, `openDialogue`, `openShop`, `buildDialogueB`, all `render*` screen functions referenced by `render.js`, and data constants `NPCS`, `CHESTS`, `CRYSTALS`, `BRAZIERS`, `PEDESTAL`, `QUEST_DEFS` (ids used by `systems.js`/`npc-a.js`: `curse`, `slimes`, `beacon`, `locket`), `ITEM_NAMES` (`courage`, `wisdom`, `mercy`, `locket`). AET-04 supplies `SPAWNS` and `ENEMY_TYPES`.
+- AET-04 interfaces: `window.AethelEnemies` namespace (`spawnWorld(state)`, `update(dt, state, hooks)`, `damage(e, amount, kind, state, opts)`, `meleeSweep(state, opts)`, `interactEnemy(state, e, openDialogueFn)`). Bosses `golemKing` and `demonKing` set/clear `G.flags.goLock` and `G.flags.dkLock` (expected by `render.js` boss bar). Ending resolution calls `hooks.onBossOutcome(route, state)` with route `'blade' | 'seal' | 'mercy'` (keys of `ENDINGS` in `story.js`).
+
 ## Handoff log
 
 | Date | Task | Update |
 | --- | --- | --- |
 | 2026-12-26 | AET-01 | Initial documents prepared. |
 | 2026-12-26 | AET-05 | Four automated checks passed. Browser playtest awaits entry-page integration. |
+| 2026-12-26 | AET-04 | Claimed by Workbuddy AI (Kimi K3.2) on `agent/workbuddy-ai/aet-04-enemies`; new files only `js/enemies.js`, `tests/enemies.test.cjs`, `docs/enemies.md`; no shared prototype files modified. |
 
 ## Milestone acceptance
 
