@@ -124,6 +124,8 @@
     #foot { font-size: 11px; }
   }
 </style>
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <div id="shell">
@@ -159,6 +161,16 @@
     <b>B</b> waylight · <b>O</b> surveys · <b>H</b> vigil · <b>Esc</b> pause
   </div>
 
+  <details id="field-guide">
+    <summary>Field guide · Getting started</summary>
+    <ol>
+      <li>Start a journey and speak to Elder Rowan in Emberfall with E.</li>
+      <li>Press Q to shift. Sol breaks stone with J. Luna crosses water and casts with K.</li>
+      <li>Visit Mira to trade. Use T for skills, I for your journal and M for the map.</li>
+      <li>Open Expeditions to find Waylights. Press B near one in the required form. Complete a survey and press H at its final Waylight to begin a vigil.</li>
+    </ol>
+    <p>Progress is saved in your browser at checkpoints and key milestones. LAN play requires the local Node server.</p>
+  </details>
   <div id="touchpad" aria-label="Touch controls">
     <div class="pad-group">
       <button type="button" data-move="arrowleft" aria-label="Move left">◀</button>
@@ -172,6 +184,8 @@
       <button type="button" data-action="q">Swap</button>
       <button type="button" data-action="shift">Dash</button>
       <button type="button" data-action="e">Use</button>
+      <button type="button" onclick="window.AethelExpeditions.activate()">Waylight</button>
+      <button type="button" onclick="window.AethelTrials.start()">Vigil</button>
     </div>
   </div>
 </div>

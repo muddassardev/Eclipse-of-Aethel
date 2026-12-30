@@ -16,7 +16,7 @@
       <button type="button" id="party-leave" hidden>Leave room</button>
       <button type="button" id="party-ping" hidden>Send location ping</button>
       <p id="party-status" role="status">Solo expedition</p>
-      <p>For LAN play, open this server's address on each device. Combat and story saves remain individual.</p>
+      <p id="party-host-note">For LAN play, open this server's address on each device. Combat and story saves remain individual.</p><p id="party-demo-note">This hosted demo supports solo play. For LAN rooms, run the Node server using the repository instructions.</p>
     </section><section><h3>Survey journal</h3><div id="survey-list"></div></section>`;
   document.body.appendChild(panel);
   const style = document.createElement('style');
@@ -89,7 +89,7 @@
     finally { busy = false; refresh(); }
   }
   function refresh() {
-    el('party-status').textContent = lastError || (session
+    el('party-status').textContent = window.AETHEL_STATIC_DEMO ? 'Solo browser demo' : lastError || (session
       ? 'Room ' + session.code + ' · ' + (1 + (shared ? shared.players.length : 0)) + '/8 travelers'
       : 'Solo expedition');
     el('party-join').hidden = Boolean(session);
@@ -211,7 +211,6 @@
     }
     ctx.restore();
   }
-  window.AethelExpeditions = { open, draw };
+  window.AethelExpeditions = { open, draw, activate };
   setInterval(poll, 500);
 })();
-

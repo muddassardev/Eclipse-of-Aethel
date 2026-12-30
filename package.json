@@ -9,7 +9,8 @@
     "start": "node server.js",
     "build": "echo \"Static browser game — no build step required\"",
     "lint": "node --check server.js && node --check server/party.js && node --check js/expeditions.js && node --check js/trials.js",
-    "test": "node --test tests/integration.test.cjs tests/party.test.cjs tests/browser-smoke.test.cjs tests/http.test.cjs"
+    "test": "node --test tests/integration.test.cjs tests/party.test.cjs tests/browser-smoke.test.cjs tests/http.test.cjs tests/demo.test.cjs",
+    "build:demo": "node scripts/build-demo.cjs"
   },
   "dependencies": {
     "express": "^4.21.2"

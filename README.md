@@ -1,29 +1,45 @@
-# Eclipse of Aethel
+<p align="center">
+  <img src="assets/aethel-banner.svg" alt="Eclipse of Aethel — an eclipse over a twilight castle" width="100%">
+</p>
 
-**The Twofold Curse** is a top-down browser action-adventure. Explore Aethel as Ash, shift between Sol and Luna, gather the relics and choose how to end Vael’Zaroth’s reign.
+<h1 align="center">Eclipse of Aethel</h1>
+<p align="center"><em>The Twofold Curse · Browser action-adventure</em></p>
+<p align="center">
+  <a href="https://muddassardev.github.io/Eclipse-of-Aethel/">Play the solo browser demo</a> ·
+  <a href="#getting-started">Run locally</a> ·
+  <a href="PROJECT_SPEC.md">Design document</a>
+</p>
 
-## Run
+---
 
-Install Node.js 18 or later, then run
+Explore a twilight kingdom as Ash, a traveler who shifts between Sol and Luna. Break stone barriers, cross spirit paths, solve form-based puzzles and decide how to end the Demon King’s reign.
+
+## What’s playable
+
+- A connected world spanning Emberfall, Whisperwood, Frostspine, Sunken Ruins and Eclipse Castle
+- Form switching, exploration, encounters, puzzles and checkpoints
+- Quests, a merchant, equipment upgrades and three skill branches
+- Three ending routes and four Waylight surveys with optional multi-wave vigils
+- LAN rooms for up to eight players with visible travelers, pings and shared survey progress
+
+The public browser demo is solo. LAN rooms require the local Node server. Combat, inventory and the main story are individual in the current build.
+
+## Getting started
+
+Install Node.js 18 or later, then run from the repository folder.
 
 ```sh
 npm ci
 npm start
 ```
 
-Open http://localhost:3000. The game runs in the browser.
-
-## Cooperative LAN play
-
-Start the server on one computer. On each device on the same local network, open `http://HOST_LAN_IP:3000` using the host computer’s local IP address. Open **Expeditions / Party**, enter a traveler name and the same room code, then join. Rooms support up to eight travelers. Use **Send location ping** to mark your position for the group.
-
-Players see one another and share Waylight survey progress. Combat, enemies, inventory and the main story remain individual in this prototype. Rooms live in server memory and close when everyone leaves. Each player’s local save retains earned expedition progress. Bluetooth pairing and internet matchmaking are not implemented.
+Open `http://127.0.0.1:3000`. For LAN play, have each traveler open `http://HOST_LAN_IP:3000` on the same network, then choose **Expeditions / Party** and enter the same room code. Keep the host server running.
 
 ## Controls
 
-| Action | Key |
+| Action | Keys |
 | --- | --- |
-| Move | WASD / arrows |
+| Move | WASD or arrows |
 | Strike / spirit bolt | J / K |
 | Shift form / dash | Q / Shift |
 | Interact | E |
@@ -32,25 +48,34 @@ Players see one another and share Waylight survey progress. Combat, enemies, inv
 | Waylight / surveys / vigil | B / O / H |
 | Mute / reduced flashes / pause | V / F / Esc |
 
-## Current content
+Touch controls are available on small screens. Open the field guide in the game for first steps.
 
-The original story includes Emberfall, Whisperwood, Frostspine, Sunken Ruins and Eclipse Castle, with quests, a shop, skills and three endings. The expansion adds four surveys with 16 form-specific waylights and four optional multi-wave vigils. Complete a survey, return to its final waylight and press H to start its vigil.
+## Project structure
 
-The larger campaign described in the specification is a development target. The current build is a prototype and has no verified two-hour or longer playtime.
-
-## Verify
+| Path | Purpose |
+| --- | --- |
+| `js/` | Canvas rendering, world data, simulation, quests and UI |
+| `server/` | LAN room state and cooperative survey routes |
+| `assets/` | Original project artwork and page styling |
+| `tests/` | Simulation, browser boot and HTTP checks |
+| `scripts/` | Static demo build |
+| `docs/` | Playtest guidance |
 
 ```sh
 npm test
+npm run lint
+npm run build:demo
 ```
 
-See [testing notes](docs/testing.md) for browser and LAN playtests.
+The static build is written to `dist/`. To enable the public demo, select **Settings → Pages → GitHub Actions**. The [release guide](docs/releasing.md) covers deployment and the portfolio setup.
 
-## Project documents
+## Project notes
+
+This is an AI-assisted game development project. The repository records the design, implementation and testing work. The larger campaign in the design document is a roadmap; the current prototype’s full playtime has not been measured.
 
 - [Project specification](PROJECT_SPEC.md)
-- [Contributor instructions](AGENTS.md)
+- [Testing and playtest checklist](docs/testing.md)
+- [Contributor guide](AGENTS.md)
 - [Coordination and handoffs](COORDINATION.md)
 
-Use separate branches for focused changes and coordinate shared files before editing.
-
+No open-source license has been selected. Contact the repository owner for reuse permission.

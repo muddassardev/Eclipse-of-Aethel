@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+<title id="title">Eclipse of Aethel</title>
+<desc id="desc">A golden and turquoise eclipse rises over a mountain castle and a twilight forest.</desc>
+<defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#101428"/><stop offset=".57" stop-color="#34304e"/><stop offset="1" stop-color="#a26263"/></linearGradient>
+  <linearGradient id="rim"><stop stop-color="#8fe8dc"/><stop offset=".5" stop-color="#e4d3a3"/><stop offset="1" stop-color="#ffb347"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#ffb347" stop-opacity=".6"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+  <pattern id="stars" width="137" height="93" patternUnits="userSpaceOnUse"><circle cx="17" cy="19" r="1.3" fill="#d2d7eb"/><circle cx="84" cy="48" r="1" fill="#9cbcbf"/><path d="M111 12v6m-3-3h6" stroke="#e7d4af" stroke-width="1"/></pattern>
+  <g id="pine"><path d="M0 0l-12 22h6l-12 20h9l-15 22h21v10h6V64h21L9 42h9L6 22h6z"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h1200v420H0z"/>
+<path fill="url(#stars)" opacity=".8" d="M0 0h1200v270H0z"/>
+<circle cx="861" cy="137" r="145" fill="url(#glow)"/>
+<g transform="translate(861 137)">
+  <circle r="83" fill="none" stroke="#e3c38b" stroke-opacity=".35" stroke-dasharray="2 7"/>
+  <circle r="70" fill="#121626" stroke="url(#rim)" stroke-width="4"/>
+  <circle r="62" fill="#111626"/>
+  <path d="M0-93v10M0 83v10M-93 0h10M83 0h10" stroke="#e2c38c" stroke-width="2"/>
+</g>
+<path d="M0 273l91-69 63 29 92-91 91 81 73-49 88 72 84-55 83 60 83-68 74 53 84-49 81 63 92-71 65 48 56-32v190H0z" fill="#514b68"/>
+<path d="M0 292l103-47 72 26 77-62 70 50 92-41 79 58 88-48 80 58 86-50 75 43 90-56 90 65 90-38 108 37v133H0z" fill="#37374f"/>
+<g fill="#23263a">
+  <path d="M751 281l29-21h25v-42h12v-18l10-20 10 20v18h9v-32l15-34 15 34v32h12v-17l10-20 10 20v17h11v42h25l30 21z"/>
+  <path d="M805 220h104v61H805z"/>
+</g>
+<g fill="#e5ae64"><path d="M857 202h6v14h-6zm-34 30h5v10h-5zm66 0h5v10h-5zm-32 12h8v17h-8z"/></g>
+<path d="M0 311l89-32 87 24 87-36 101 40 95-26 94 39 103-34 93 33 110-42 99 28 100-27 142 30v112H0z" fill="#252a3d"/>
+<g fill="#1a2231">
+  <use href="#pine" x="12" y="282"/><use href="#pine" x="48" y="268"/><use href="#pine" x="79" y="293"/><use href="#pine" x="113" y="274"/>
+  <use href="#pine" x="149" y="302"/><use href="#pine" x="190" y="291"/><use href="#pine" x="224" y="308"/>
+  <use href="#pine" x="1004" y="300"/><use href="#pine" x="1043" y="277"/><use href="#pine" x="1078" y="290"/><use href="#pine" x="1125" y="263"/><use href="#pine" x="1170" y="282"/>
+</g>
+<path d="M0 369q190-34 360 2t356-2q214-36 484-6v57H0z" fill="#121b2a"/>
+<path d="M0 405q230-38 462-9t465-10q140-14 273 4v30H0z" fill="#0c1420"/>
+<g font-family="Georgia,serif">
+  <text x="65" y="116" font-size="15" letter-spacing="5" fill="#8fe8dc">A BROWSER ACTION ADVENTURE</text>
+  <text x="62" y="190" font-size="57" font-weight="bold" fill="#f4ebd4">Eclipse of Aethel</text>
+  <path d="M65 208h345" stroke="url(#rim)" stroke-width="2"/>
+  <text x="65" y="244" font-size="24" font-style="italic" fill="#d0c5d9">The Twofold Curse</text>
+</g>
+</svg>

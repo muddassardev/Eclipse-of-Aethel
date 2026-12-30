@@ -1,0 +1,30 @@
+:root { color-scheme: dark; --ink:#0b1020; --panel:#151b2c; --gold:#f5c67b; --mint:#8fe8dc; --muted:#a9b4cc; }
+html, body { height:auto; min-height:100%; overflow-y:auto; }
+body { background:radial-gradient(ellipse at 50% 0%,#27263e 0%,#101525 42%,#090e19 100%); }
+#shell { min-height:100vh; justify-content:flex-start; padding:24px 18px; gap:14px; }
+#topbar { width:min(1000px,100%); padding:0 0 12px; flex-wrap:wrap; gap:12px; }
+#brand { display:flex; align-items:center; gap:10px; font-size:19px; letter-spacing:.025em; }
+#brand::before { content:""; width:36px; height:36px; background:url("./mark.svg") center/contain no-repeat; }
+#quicknav { gap:5px; flex-wrap:wrap; }
+#quicknav button, #touchpad button { border:1px solid #36415b; border-radius:7px; padding:7px 11px; color:#d6deef; background:#1b2235; }
+#quicknav button:hover, #touchpad button:hover { color:#fff2d6; border-color:#c49a60; background:#292a40; }
+#quicknav button:focus-visible, summary:focus-visible { outline:2px solid var(--mint); outline-offset:3px; }
+#stage { width:min(960px,100%); }
+canvas { max-height:none; border:1px solid #46506a; border-radius:9px; box-shadow:0 18px 55px #0007,0 0 40px #5b53632a; }
+#foot { color:#a9b4cc; width:min(960px,100%); padding:10px 14px; border:1px solid #30394f; border-radius:9px; background:#141b2b; }
+#field-guide { width:min(960px,100%); color:#c7d0e3; border-bottom:1px solid #30394f; padding:4px 2px 12px; font:14px/1.6 Georgia,serif; }
+#field-guide summary { cursor:pointer; color:var(--gold); font-weight:bold; }
+#field-guide ol { padding-left:24px; }
+#field-guide a { color:var(--mint); }
+body[data-demo] #party-join, body[data-demo] #party-leave, body[data-demo] #party-ping,
+body[data-demo] .party-fields, body[data-demo] #party-host-note { display:none !important; }
+body:not([data-demo]) #party-demo-note { display:none; }
+@media (max-width:720px) {
+  #shell { padding:12px 10px 18px; gap:9px; }
+  #topbar { align-items:flex-start; }
+  #quicknav { width:100%; }
+  #quicknav button { padding:6px 8px; }
+  #touchpad { flex-wrap:wrap; }
+  #touchpad button { touch-action:none; }
+}
+
